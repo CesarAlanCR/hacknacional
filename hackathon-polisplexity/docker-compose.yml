@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    ports:
+      - "5678:5678"
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+    environment:
+      - WEBHOOK_URL=${WEBHOOK_URL}
+      - N8N_SECURE_COOKIE=false
+    depends_on:
+      - mongodb
+      - neo4j
+    networks:
+      - polisplexity-net
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_storage:/data/db
+    env_file:
+      - .env
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=polisplexity2025
+    networks:
+      - polisplexity-net
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:latest
+    container_name: neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - ./neo4j_data:/data
+    environment:
+      - NEO4JLABS_PLUGINS=["apoc","gds"]
+    networks:
+      - polisplexity-net
+    restart: unless-stopped
+
+  metabase:
+    image: metabase/metabase:latest
+    container_name: metabase
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./metabase_data:/metabase.db
+    networks:
+      - polisplexity-net
+    restart: unless-stopped
+
+  python_tools:
+    build: ./modulo2_ia
+    container_name: python_tools
+    ports:
+      - "8002:80"
+    volumes:
+      - ./modulo2_ia:/app
+    networks:
+      - polisplexity-net
+    restart: unless-stopped
+
+networks:
+  polisplexity-net:
+    driver: bridge
+
+volumes:
+  mongo_storage:
