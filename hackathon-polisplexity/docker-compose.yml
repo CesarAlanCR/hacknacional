@@ -70,6 +70,19 @@ services:
       - polisplexity-net
     restart: unless-stopped
 
+  modulo_diseno:
+    build: ./modulo3_diseno
+    container_name: hackatec_diseno
+    ports:
+      - "8003:80"
+    volumes:
+      - ./modulo3_diseno:/app
+    depends_on:
+      - mongodb
+    networks:
+      - polisplexity-net
+    restart: unless-stopped
+
 networks:
   polisplexity-net:
     driver: bridge
