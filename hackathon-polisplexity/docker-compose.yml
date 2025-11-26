@@ -41,8 +41,9 @@ services:
       - "7474:7474"
       - "7687:7687"
     volumes:
-      - ./neo4j_data:/data
+      - neo4j_storage:/data  # <--- CAMBIO AQUÍ (Quitar ./neo4j_data)
     environment:
+      - NEO4J_AUTH=neo4j/polisplexity2025
       - NEO4JLABS_PLUGINS=["apoc","gds"]
     networks:
       - polisplexity-net
@@ -89,3 +90,4 @@ networks:
 
 volumes:
   mongo_storage:
+  neo4j_storage:
